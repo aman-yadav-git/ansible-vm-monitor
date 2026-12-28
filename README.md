@@ -441,7 +441,7 @@ While working on this project, I got hands-on experience with:
 
 #  Project Repository
 
-**GitHub:** https://github.com/aman-yadav-git/ansible-monitor
+**GitHub:** https://github.com/aman-yadav-git/ansible-vm-monitor
 
 ---
 
