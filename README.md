@@ -308,8 +308,8 @@ sudo apt install jq -y
 Execute the script:
 
 ```bash
-chmod +x copy_key.sh
-./copy_key.sh
+chmod +x key.sh
+./key.sh
 ```
 
 **Note:** Update the PEM filename and remote username according to your EC2 configuration.
@@ -324,29 +324,15 @@ chmod +x copy_key.sh
 
 ## Step 13: Project Directory Structure
 
-The project is organized into the following directories and files:
-
-```text
-ansible-monitor/
-│
-├── IMG_aws/
-│
-├── group_vars/
-│
-├── inventory/
-│
-├── templates/
-│
-├── ansible.cfg
-│
-├── collect_metrics.yaml
-│
-├── playbook.yaml
-│
-├── send_report.yaml
-│
-└── README.md
+```bash
+mkdir -p ansible-vm-monitor
 ```
+
+```bash
+cd ansible-vm-monitor
+```
+
+In this folder we have to create following file & directory
 
 ### Project Files
 
@@ -359,7 +345,28 @@ ansible-monitor/
 | [`collect_metrics.yaml`](collect_metrics.yaml) | Collects VM health metrics |
 | [`send_report.yaml`](send_report.yaml) | Generates and sends email report |
 | [`playbook.yaml`](playbook.yaml) | Main playbook |
-| [`IMG_aws/`](IMG_aws/) | AWS infrastructure screenshots |
+
+## Project structure
+
+Below is a quick view of the repository layout:
+
+```bash
+tree
+```
+```text
+.
+├── ansible.cfg
+├── collect_metrics.yaml
+├── group_vars
+│   └── all.yaml
+├── inventory
+│   └── aws_ec2.yaml
+├── playbook.yaml
+├── send_report.yaml
+├── templates
+│   └── report_email_animated.html.j2
+└── tree.txt
+```
 
 ## Step 14: Execute the Playbook
 
