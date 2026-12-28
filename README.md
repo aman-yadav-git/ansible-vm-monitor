@@ -1,7 +1,7 @@
 
 # 🚀 Ansible VM Health Monitoring on AWS EC2
 
-## 📌 Project Overview
+## Project Overview
 
 This project uses Ansible Automation and AWS EC2 Dynamic Inventory to discover and manage multiple EC2 instances automatically.
 
@@ -9,7 +9,7 @@ It uses AWS CLI, Ansible, Python dependencies, Bash scripting and SSH key-based 
 
 ---
 
-# ☁️ Phase 1: AWS Infrastructure Setup
+#  Phase 1: AWS Infrastructure Setup
 
 Before configuring Ansible, I first prepared the AWS infrastructure required for the project.
 
@@ -66,12 +66,8 @@ Security groups control inbound and outbound network traffic for EC2 instances.
 
 Required connectivity for this project:
 
-| Protocol | Port | Purpose |
-|---|---:|---|
-| SSH | 22 | Remote server access |
-| ICMP | 587 | Connectivity testing |
-
-Allow SSH only from trusted IP addresses or the appropriate Ansible Master security group.
+![Ansible-master_sg](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/ansible-master_sg.png)
+![Prime_sg](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/prim_sg.png)
 
 ### 📸 AWS Security Groups
 
@@ -79,7 +75,7 @@ Allow SSH only from trusted IP addresses or the appropriate Ansible Master secur
 
 ---
 
-# ⚙️ Phase 2: Ansible Configuration
+#  Phase 2: Ansible Configuration
 
 After preparing the AWS infrastructure, the next step is to configure Ansible on the master node and connect it to the managed EC2 instances.
 
@@ -261,7 +257,7 @@ ansible-inventory -i inventory/aws_ec2.yaml --graph
 
 ### 📸 Dynamic Inventory Output
 
-![Dynamic Inventory Output](images/dynamic-inventory.png)
+![Dynamic Inventory Output](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/Dynamic_Inventory_Output.png)
 
 ---
 
@@ -316,7 +312,7 @@ chmod +x key.sh
 
 ### 📸 SSH Key Configuration Output
 
-![SSH Key Configuration](IMG_aws/ssh-key-output.png)
+![SSH Key Configuration](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/ssh_outupt.png)
 
 ---
 
@@ -345,6 +341,32 @@ In this folder we have to create following file & directory
 | [`collect_metrics.yaml`](collect_metrics.yaml) | Collects VM health metrics |
 | [`send_report.yaml`](send_report.yaml) | Generates and sends email report |
 | [`playbook.yaml`](playbook.yaml) | Main playbook |
+
+
+## Important: Configure Email Settings
+
+Modify `group_vars/all.yaml`:
+
+```bash
+vim group_vars/all.yaml
+```
+
+Configure your Gmail details:
+
+```yaml
+smtp_server: "smtp.gmail.com"
+smtp_port: 587
+email_user: "your-gmail@gmail.com"
+email_pass: "your-app-password"
+alert_recipient: "recipient@gmail.com"
+```
+
+- `email_user`: Your Gmail address.
+- `email_pass`: Generate an [App Password](https://myaccount.google.com/apppasswords).
+- `alert_recipient`: Email address to receive monitoring reports.
+
+**Note:** Never upload real email credentials to a public GitHub repository.
+
 
 ## Project structure
 
@@ -378,42 +400,46 @@ ansible-playbook playbook.yaml
 
 ### 📸 Ansible Playbook Execution Output
 
-![Ansible Playbook Output](images/playbook-execution.png)
+![Ansible Playbook Output](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/playbook_output.png)
 
 ---
 
 # 📊 Phase 4: Project Results
 
-## 1. VM Health Monitoring Results
+## VM Health Monitoring Email Report
 
-![VM Health Monitoring](images/vm-health-output.png)
+After successfully executing the playbook, a VM health monitoring report is automatically sent to the configured email address.
 
----
+### 📸 Email Report
 
-# 🔐 Security Considerations
-
-- Never upload AWS access keys or secret keys to GitHub.
-- Never commit private SSH keys or PEM files.
-- Use appropriate IAM permissions.
-- Restrict SSH access using AWS Security Groups.
-- Use secure SSH host-key verification in production environments.
+![VM Health Monitoring](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/vm_health_mail.png)
 
 ---
 
-# 📚 What I Learned
+##  Security Notes
 
-- Configuring and managing Ansible.
-- Working with AWS EC2 instances.
-- Implementing AWS Dynamic Inventory.
-- Automating EC2 instance discovery.
-- Using Bash scripts for automation.
-- Configuring SSH key-based authentication.
-- Managing multiple servers using Ansible.
-- Executing automation playbooks.
+- Keep AWS credentials and SSH keys private.
+- Don't upload your `.pem` file to GitHub.
+- Allow SSH access only from trusted IP addresses.
+- Keep Gmail App Passwords secure.
 
 ---
 
-# 🔗 Project Repository
+## What I Learned
+
+While working on this project, I got hands-on experience with:
+
+- Setting up and managing AWS EC2 instances.
+- Configuring Ansible and dynamic inventory.
+- Automating server management using Bash and Ansible.
+- Connecting Linux servers through SSH.
+- Collecting CPU, memory and disk usage.
+- Generating HTML reports using Jinja2.
+- Sending automated monitoring reports through Gmail SMTP.
+
+---
+
+#  Project Repository
 
 **GitHub:** https://github.com/aman-yadav-git/ansible-monitor
 
