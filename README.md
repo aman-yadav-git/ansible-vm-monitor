@@ -19,9 +19,9 @@ First, I launched 8 EC2 instances in AWS:
 
 - 1 Ansible Master Node
 - 7 Managed EC2 Instances
-- Instance Type: t2.small
+- Instance Type: `t2.small`
 - Operating System: Ubuntu
-- AWS Region: us-east-1 (N. Virginia)
+- AWS Region: `us-east-1` (N. Virginia)
 
 The Ansible Master Node acts as the control machine, while the remaining EC2 instances are managed by Ansible.
 
@@ -47,9 +47,9 @@ I prepared the AWS security groups required for the infrastructure.
 
 The security groups shown in the AWS console are:
 
-- Prim-sg
-- ansible-master
-- default
+- `Prim-sg`
+- `ansible-master`
+- `default`
 
 Security groups control inbound and outbound network traffic for EC2 instances.
 
@@ -74,6 +74,8 @@ After preparing the AWS infrastructure, the next step is to configure Ansible on
 
 ## Step 4: Update the System
 
+Update and upgrade the Ubuntu system:
+
 ```bash
 sudo apt update && sudo apt upgrade -y
 ```
@@ -91,8 +93,10 @@ Install Ansible:
 ```bash
 sudo apt install ansible -y
 ```
+
 ### 📸 Ansible Installed
-![ ansible_installed ](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/ansible_installed.png)
+
+![ansible_installed](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/ansible_installed.png)
 
 ## Step 6: Install AWS CLI
 
@@ -124,6 +128,8 @@ aws configure
 ## Step 7: Tag EC2 Instances
 
 Create a Bash script to automatically assign sequential names to running EC2 instances.
+
+### Bash Script
 
 ```bash
 #!/bin/bash
@@ -159,23 +165,26 @@ Save and execute the script:
 chmod +x tag.sh
 ./tag.sh
 ```
-### 📸 Script Outupt
-![ tag_cli ](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/tag_cli.png)
 
-### 📸 AWS all EC2
-![AWS all ec2](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/aws_tag.png)
+### 📸 Script Output
+
+![tag_cli](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/tag_cli.png)
+
+### 📸 AWS EC2 Instances After Tagging
+
+![AWS all EC2](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/aws_tag.png)
+
 ## Step 8: Configure Ansible
 
 Create the `ansible.cfg` file:
 
-```ini
-[defaults]
-inventory = ./inventory/aws_ec2.yaml
-host_key_checking = False
-
-[ssh_connection]
-ssh_args = -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+```bash
+vim ansible.cfg
 ```
+
+The project already contains an `ansible.cfg` file in the root directory.
+
+**Repository file:** [`ansible.cfg`](ansible.cfg)
 
 ## Step 9: Configure AWS Dynamic Inventory
 
@@ -188,33 +197,16 @@ mkdir -p inventory
 Create the inventory configuration:
 
 ```bash
-nano inventory/aws_ec2.yaml
+vim inventory/aws_ec2.yaml
 ```
 
-Add the following configuration:
+The project already contains the `inventory/` directory with the AWS EC2 dynamic inventory configuration.
 
-```yaml
-plugin: amazon.aws.aws_ec2
+**Repository directory:** [`inventory/`](https://github.com/aman-yadav-git/ansible-monitor/tree/main/inventory)
 
-regions:
-  - us-east-1
+**Inventory configuration:** [`aws_ec2.yaml`](https://github.com/aman-yadav-git/ansible-monitor/blob/main/inventory/aws_ec2.yaml)
 
-filters:
-  tag:Environment: dev
-  instance-state-name: running
-
-compose:
-  ansible_host: public_ip_address
-
-keyed_groups:
-  - key: tags.Name
-    prefix: name
-
-  - key: tags.Environment
-    prefix: env
-```
-
-This configuration automatically discovers running EC2 instances tagged with `Environment=dev` in the us-east-1 region.
+This configuration automatically discovers running EC2 instances tagged with `Environment=dev` in the `us-east-1` region.
 
 ## Step 10: Install Python Dependencies
 
@@ -264,7 +256,11 @@ ansible-inventory -i inventory/aws_ec2.yaml --graph
 
 ## Step 12: Configure SSH Public Key Authentication
 
-Create a Bash script to copy the SSH public key to discovered EC2 instances.
+I used a Bash script to copy the SSH public key to discovered EC2 instances.
+
+This allows Ansible to connect to managed nodes using SSH key-based authentication.
+
+### Bash Script
 
 ```bash
 #!/bin/bash
@@ -292,29 +288,67 @@ for HOST in $HOSTS; do
 done
 ```
 
-Install jq if required:
+Install jq:
 
 ```bash
 sudo apt install jq -y
 ```
 
+Execute the script:
+
+```bash
+chmod +x copy_key.sh
+./copy_key.sh
+```
+
 **Note:** Update the PEM filename and remote username according to your EC2 configuration.
+
+### 📸 SSH Key Configuration Output
+
+![SSH Key Configuration](IMG_aws/ssh-key-output.png)
 
 ---
 
-# 🚀 Phase 3: Execute Ansible Playbook
+# 🚀 Phase 3: VM Health Monitoring
 
-## Step 13: Clone the Project Repository
+## Step 13: Project Directory Structure
 
-```bash
-git clone https://github.com/jaiswaladi246/Ansible-VM-Monitor.git
+The project is organized into the following directories and files:
+
+```text
+ansible-monitor/
+│
+├── IMG_aws/
+│
+├── group_vars/
+│
+├── inventory/
+│
+├── templates/
+│
+├── ansible.cfg
+│
+├── collect_metrics.yaml
+│
+├── playbook.yaml
+│
+├── send_report.yaml
+│
+└── README.md
 ```
 
-Move into the project directory:
+### Project Files
 
-```bash
-cd Ansible-VM-Monitor
-```
+| File / Directory | Description |
+|---|---|
+| [`ansible.cfg`](ansible.cfg) | Ansible configuration |
+| [`inventory/`](inventory/) | AWS EC2 dynamic inventory |
+| [`group_vars/`](group_vars/) | Group-level variables |
+| [`templates/`](templates/) | HTML report templates |
+| [`collect_metrics.yaml`](collect_metrics.yaml) | Collects VM health metrics |
+| [`send_report.yaml`](send_report.yaml) | Generates and sends email report |
+| [`playbook.yaml`](playbook.yaml) | Main playbook |
+| [`IMG_aws/`](IMG_aws/) | AWS infrastructure screenshots |
 
 ## Step 14: Execute the Playbook
 
@@ -332,17 +366,7 @@ ansible-playbook playbook.yaml
 
 # 📊 Phase 4: Project Results
 
-The following screenshots demonstrate the actual execution and VM health monitoring results.
-
-## 1. Dynamic Inventory
-
-![Dynamic Inventory](images/dynamic-inventory.png)
-
-## 2. Ansible Playbook Execution
-
-![Playbook Execution](images/playbook-execution.png)
-
-## 3. VM Health Monitoring Results
+## 1. VM Health Monitoring Results
 
 ![VM Health Monitoring](images/vm-health-output.png)
 
@@ -373,7 +397,7 @@ The following screenshots demonstrate the actual execution and VM health monitor
 
 # 🔗 Project Repository
 
-GitHub: https://github.com/jaiswaladi246/Ansible-VM-Monitor
+**GitHub:** https://github.com/aman-yadav-git/ansible-monitor
 
 ---
 
