@@ -25,8 +25,19 @@ First, I launched 8 EC2 instances in AWS:
 
 The Ansible Master Node acts as the control machine, while the remaining EC2 instances are managed by Ansible.
 
-### 📸 EC2 Instances
+### EC2 Instance Tagging
 
+While launching the 7 managed EC2 instances, I configured the following tag:
+
+| Key | Value |
+|---|---|
+| Environment | dev |
+
+This tag is used by AWS EC2 Dynamic Inventory to automatically discover running development instances.
+
+The Ansible Master Node acts as the control machine, while the 7 web instances are managed by Ansible.
+
+**Important:** Make sure the `Environment=dev` tag is applied to all 7 managed EC2 instances so that Ansible Dynamic Inventory can discover them.
 ![AWS EC2 Instances](https://github.com/aman-yadav-git/ansible-monitor/blob/main/IMG_aws/all_vm.png)
 
 ## Step 2: Create SSH Key Pair
