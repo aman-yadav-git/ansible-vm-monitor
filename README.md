@@ -385,9 +385,8 @@ tree
 │   └── aws_ec2.yaml
 ├── playbook.yaml
 ├── send_report.yaml
-├── templates
-│   └── report_email_animated.html.j2
-└── tree.txt
+└── templates
+    └── report_email_animated.html.j2
 ```
 
 ## Step 14: Execute the Playbook
